@@ -131,6 +131,67 @@ public final class OfferTracker
 		}
 	}
 
+	/** An offer the plugin knew that turned out empty after login: it was collected outside RuneLite (owner 9 Nov). */
+	public static final class Missed
+	{
+		public final int itemId;
+		public final Side side;
+		/** What was filled when the plugin last saw it, and the offer's size. */
+		public final int seenFilled;
+		public final int total;
+		/** Item name, filled in by the plugin (client thread). */
+		public String name;
+
+		Missed(int itemId, Side side, int seenFilled, int total)
+		{
+			this.itemId = itemId;
+			this.side = side;
+			this.seenFilled = seenFilled;
+			this.total = total;
+		}
+	}
+
+	/**
+	 * Owner 9 Nov (bolts and tassets bought on mobile while RuneLite was off): after the login replay, every saved slot that
+	 * is now empty while the plugin last saw an offer there that was not fully reported was collected elsewhere, so its
+	 * fills were never seen. Those are returned (to show in the panel) and the slot is remembered as empty, so it is said once.
+	 *
+	 * @param current the slots as the game shows them now (index = slot)
+	 */
+	public java.util.List<Missed> collectedElsewhere(long accountHash, SavedOffer[] current)
+	{
+		java.util.List<Missed> out = new java.util.ArrayList<>();
+		synchronized (state)
+		{
+			AccountState account = state.accountOrNull(Long.toString(accountHash));
+			if (account == null || current == null)
+			{
+				return out;
+			}
+			boolean changed = false;
+			for (int slot = 0; slot < current.length; slot++)
+			{
+				SlotRecord prev = account.slots.get(slot);
+				if (prev == null || prev.offer.getPhase() == Phase.EMPTY || current[slot] == null || current[slot].getPhase() != Phase.EMPTY)
+				{
+					continue;
+				}
+				// Last seen finished or cancelled: its final fills were already reported, collecting it later is nothing new.
+				if (!prev.offer.getPhase().terminal())
+				{
+					out.add(new Missed(prev.offer.getItemId(), prev.offer.getSide(), prev.offer.getQuantitySold(), prev.offer.getTotalQuantity()));
+				}
+				account.slots.put(slot, new SlotRecord(SavedOffer.empty(), null, 0, 0));
+				changed = true;
+			}
+			if (changed)
+			{
+				state.save();
+			}
+		}
+		return out;
+	}
+
 	/** A message is queued when the cumulative fills or the status differ from the last one queued; never for zero fills. */
 	private void emitIfChanged(String hash, AccountState account, SlotRecord rec, Long gp)
 	{
@@ -145,7 +206,9 @@ public final class OfferTracker
 		{
 			return;
 		}
-		state.enqueue(new OfferMessage(rec.offerId, rec.offer.getItemId(), rec.offer.getSide().wire(), cumQuantity, cumGp, nowSec.getAsLong(), status, hash, account.name, gp));
+		// The offer's full amount, minus what was already filled before the baseline (those pieces are not in this message).
+		int target = rec.offer.getTotalQuantity() - (rec.offer.getQuantitySold() - cumQuantity);
+		state.enqueue(new OfferMessage(rec.offerId, rec.offer.getItemId(), rec.offer.getSide().wire(), cumQuantity, cumGp, nowSec.getAsLong(), status, hash, account.name, gp, target));
 		rec.sentQuantity = cumQuantity;
 		rec.sentGp = cumGp;
 		rec.sentStatus = status;

@@ -5,8 +5,9 @@ OSRS Flipping sends your Grand Exchange trades (bought, sold, partly filled, can
 ## What it does
 
 - Tracks every Grand Exchange slot per account. Several accounts on one pc stay apart, and a partly filled offer that completes or is cancelled counts once.
-- Side panel: link status, running offers with a fill bar, the bot's best flip for your gp (type a budget or opt in to send your gp), net profit today, per account and per item (after tax), a small profit chart and your last 10 flips.
-- In game: sell offers in the Grand Exchange are tinted green or red by profit against your known buy price, and inventory items show their profit in a tooltip. Both can be switched off.
+- Side panel with five tabs: **Slots** (running offers), **Flips** (your latest flips), **Owned** (what you hold), **Sets** (your sets and recipes) and **Stats** (profit after tax, per item and per account). It can also show the bot's best flip for your gp.
+- In game: your sell offers get a coloured border based on the bot's prices, an info box shows the prices of the item you selected in the Grand Exchange, and inventory items show their profit in a tooltip. You can switch these off in the settings.
+- Traded on mobile? Open the Grand Exchange history and press **+ Add** in the side panel to add a trade the plugin did not see.
 
 ## Link the plugin to your bot
 
@@ -22,6 +23,7 @@ Lost your code? Use `/runelite link` again and paste the new code.
 ## Privacy
 
 - **Sending is off by default.** While it is off, the plugin makes no network requests at all.
+- When it is on, the plugin also asks the bot for prices, so the bot sees which items you look at in the Grand Exchange or open in the side panel. A budget you type, a set you track and a trade you add from the Grand Exchange history are sent too.
 - When it is on, the plugin sends the item, buy or sell, quantity, gp, status, time and a random offer id of your Grand Exchange offers to the Server URL you filled in. That server also sees your IP address. It is not controlled or verified by the RuneLite developers.
 - Your account name and account hash, and the gp in your inventory, are only sent if you turn on **Send account name and ID** or **Send gp stack**. Both are off by default.
 - Keep your link code private.

@@ -23,6 +23,32 @@ public class OfferTrackerTest
 	}
 
 	@Test
+	public void activeOfferEmptyAfterLoginIsCollectedElsewhereOnce()
+	{
+		// Slot 0: active buy 2/6 seen; slot 1: finished sell (already reported); slot 2: active sell still there.
+		t.onOffer(1, null, null, 0, buy(Phase.ACTIVE, 29007, 2, 6, 2181000, 4362000), false);
+		t.onOffer(1, null, null, 1, sell(Phase.DONE, 4151, 5, 5, 1000, 5000), false);
+		t.onOffer(1, null, null, 2, sell(Phase.ACTIVE, 31142, 0, 5, 5313000, 0), false);
+		// Login replay: everything empty first (ignored), then only slot 2 comes back.
+		for (int i = 0; i < 3; i++)
+		{
+			t.onOffer(1, null, null, i, SavedOffer.empty(), true);
+		}
+		t.onOffer(1, null, null, 2, sell(Phase.ACTIVE, 31142, 0, 5, 5313000, 0), true);
+		SavedOffer[] now = {SavedOffer.empty(), SavedOffer.empty(), sell(Phase.ACTIVE, 31142, 0, 5, 5313000, 0)};
+		List<OfferTracker.Missed> missed = t.collectedElsewhere(1, now);
+		assertEquals(1, missed.size());
+		assertEquals(29007, missed.get(0).itemId);
+		assertEquals(Side.BUY, missed.get(0).side);
+		assertEquals(2, missed.get(0).seenFilled);
+		assertEquals(6, missed.get(0).total);
+		// Said once: the slots are remembered as empty now.
+		assertTrue(t.collectedElsewhere(1, now).isEmpty());
+		// Another account has nothing saved.
+		assertTrue(t.collectedElsewhere(2, now).isEmpty());
+	}
+
+	@Test
 	public void newOfferWithNothingFilledQueuesNothing()
 	{
 		OfferTracker.Result r = t.onOffer(1, null, null, 0, buy(Phase.ACTIVE, 4151, 0, 10, 1000, 0), false);

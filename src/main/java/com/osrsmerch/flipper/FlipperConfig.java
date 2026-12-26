@@ -4,6 +4,7 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Range;
 
 @ConfigGroup(FlipperConfig.GROUP)
 public interface FlipperConfig extends Config
@@ -27,8 +28,8 @@ public interface FlipperConfig extends Config
 	@ConfigItem(
 		keyName = "sendTrades",
 		name = "Send trades",
-		description = "Send bought, sold, partly filled and cancelled Grand Exchange offers to your OSRS Flipping bot. Off by default: nothing leaves your computer until you turn this on",
-		warning = "This feature sends your Grand Exchange trades and your IP address to a server that is not controlled or verified by the RuneLite developers (the OSRS Flipping bot address you filled in below). Only turn it on if you trust that server. Are you sure you want to enable this?",
+		description = "Send bought, sold, partly filled and cancelled Grand Exchange offers to your OSRS Flipping bot, and ask it for the prices of items you look at in the Grand Exchange. Off by default: nothing leaves your computer until you turn this on",
+		warning = "This feature sends your Grand Exchange trades, the items you look at in the Grand Exchange and your IP address to a server that is not controlled or verified by the RuneLite developers (the OSRS Flipping bot address you filled in below). Only turn it on if you trust that server. Are you sure you want to enable this?",
 		section = linkSection,
 		position = 0
 	)
@@ -89,7 +90,7 @@ public interface FlipperConfig extends Config
 	@ConfigItem(
 		keyName = "colorSlots",
 		name = "Colour sell slots",
-		description = "Tint your sell offers in the Grand Exchange green or red by the profit against your known buy price",
+		description = "Colour the border of your sell offers in the Grand Exchange by the bot's prices (green: sells soon, orange: may wait, red: loss or above what buyers paid) and show the profit; hover a slot for the prices",
 		section = gameSection,
 		position = 0
 	)
@@ -108,5 +109,93 @@ public interface FlipperConfig extends Config
 	default boolean inventoryTooltip()
 	{
 		return true;
+	}
+
+	/** Owner 9 Nov: the in-game texts can be moved and sized. */
+	enum TextSize
+	{
+		SMALL, NORMAL, LARGE
+	}
+
+	@ConfigSection(
+		name = "Text in the game",
+		description = "Where the info box above the chat sits, and how big the texts in the game are",
+		position = 2
+	)
+	String textSection = "text";
+
+	@ConfigItem(
+		keyName = "infoBox",
+		name = "Info box (selected GE item)",
+		description = "Show the prices of the item you selected in the Grand Exchange in a box above the chat",
+		section = textSection,
+		position = 0
+	)
+	default boolean infoBox()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "openInPanel",
+		name = "Open GE item in the side panel",
+		description = "When you pick an item or click a slot in the Grand Exchange, the side panel opens its item screen (as the ? button)",
+		section = textSection,
+		position = 5
+	)
+	default boolean openInPanel()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "textSize",
+		name = "Text size",
+		description = "Size of the info box text and the profit in the Grand Exchange slots",
+		section = textSection,
+		position = 1
+	)
+	default TextSize textSize()
+	{
+		return TextSize.SMALL;
+	}
+
+	@Range(min = 180, max = 500)
+	@ConfigItem(
+		keyName = "infoBoxWidth",
+		name = "Info box width",
+		description = "Width of the info box in pixels",
+		section = textSection,
+		position = 2
+	)
+	default int infoBoxWidth()
+	{
+		return 270;
+	}
+
+	@Range(min = 0, max = 4000)
+	@ConfigItem(
+		keyName = "infoBoxX",
+		name = "Info box X",
+		description = "Distance from the left of the game screen in pixels. 0 and 0 = above the chat (you can also drag it with Alt held down)",
+		section = textSection,
+		position = 3
+	)
+	default int infoBoxX()
+	{
+		return 0;
+	}
+
+	@Range(min = 0, max = 4000)
+	@ConfigItem(
+		keyName = "infoBoxY",
+		name = "Info box Y",
+		description = "Distance from the top of the game screen in pixels. 0 and 0 = above the chat",
+		section = textSection,
+		position = 4
+	)
+	default int infoBoxY()
+	{
+		return 0;
 	}
 }

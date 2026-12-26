@@ -38,7 +38,12 @@ public final class SavedOffer
 	/** Reads RuneLite's offer object; nothing is changed in the game. */
 	public static SavedOffer from(GrandExchangeOffer offer)
 	{
-		GrandExchangeOfferState state = offer.getState();
+		// At login (character select) the game can hand out a slot without data yet: treat it as empty.
+		GrandExchangeOfferState state = offer == null ? null : offer.getState();
+		if (state == null)
+		{
+			return empty();
+		}
 		Side side;
 		Phase phase;
 		switch (state)

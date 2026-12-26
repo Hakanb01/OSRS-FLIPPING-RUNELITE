@@ -19,9 +19,17 @@ public final class OfferMessage
 	final String accountHash;
 	final String accountName;
 	final Long gp;
+	/** The offer's full amount in the GE (0 = not known); lets the bot send sales DMs per quarter. */
+	final int targetQuantity;
 
 	public OfferMessage(String offerId, int itemId, String type, int quantity, long totalGp, long time, String status, String accountHash, String accountName, Long gp)
 	{
+		this(offerId, itemId, type, quantity, totalGp, time, status, accountHash, accountName, gp, 0);
+	}
+
+	public OfferMessage(String offerId, int itemId, String type, int quantity, long totalGp, long time, String status, String accountHash, String accountName, Long gp, int targetQuantity)
+	{
+		this.targetQuantity = targetQuantity;
 		this.offerId = offerId;
 		this.itemId = itemId;
 		this.type = type;
@@ -99,6 +107,10 @@ public final class OfferMessage
 		if (includeGp && gp != null)
 		{
 			o.addProperty("gp", gp);
+		}
+		if (targetQuantity >= quantity && targetQuantity > 0)
+		{
+			o.addProperty("targetQuantity", targetQuantity);
 		}
 		return o;
 	}

@@ -16,6 +16,16 @@ public final class PanelModel
 	/** The budget typed in the panel, or null. */
 	final Long manualBudget;
 	final boolean gpOptIn;
+	/** GE history lines on screen (empty when the history window is closed). */
+	List<HistoryRow> history = Collections.emptyList();
+	/** What the bot said per added history line (key -> added / tracked / no-buy / adding…). */
+	java.util.Map<String, String> historyStatus = Collections.emptyMap();
+	/** Offers collected outside RuneLite (mobile) since the plugin last saw them: their trades may be missing. */
+	List<OfferTracker.Missed> missed = Collections.emptyList();
+	/** Favourite item ids. */
+	java.util.Set<Integer> favourites = Collections.emptySet();
+	/** The period for Merch and time of day ("4h" .. "7d"). */
+	String period = "3d";
 
 	public PanelModel(OfferOutbox.View link, boolean sendingEnabled, boolean linkConfigured, List<OfferRow> offers, Summary summary, String summaryError, Long manualBudget, boolean gpOptIn)
 	{
