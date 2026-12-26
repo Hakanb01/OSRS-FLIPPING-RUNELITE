@@ -1,48 +1,39 @@
-# OSRS Flipping (RuneLite plugin)
+# OSRS Flipping
 
-> Not affiliated with Jagex. RuneScape and Old School RuneScape are trademarks of Jagex Limited.
-
-OSRS Flipping sends your Grand Exchange trades (bought, sold, partly filled, cancelled) to **your own OSRS Flipping Discord bot** and shows your flipping profit in a side panel. It **only reads and shows**. It never clicks, places or changes offers, fills in prices or quantities, marks widgets as "click here", swaps menu entries, or uses reflection or JNI. You do everything in the game yourself.
+OSRS Flipping sends your Grand Exchange trades (bought, sold, partly filled, cancelled) to **your own OSRS Flipping Discord bot** and shows your flipping profit in a side panel. It **only reads and shows**: it never clicks, places or changes offers, or fills in prices or quantities. You do everything in the game yourself.
 
 ## What it does
 
-- Tracks every GE slot per account (several accounts on one pc stay apart) and sends cumulative fills, so a partly filled offer that completes or is cancelled counts once. Login replays of your slots are never booked as new trades.
-- Panel: link status and queue, running offers with a fill bar, "best flip for your gp" (from the bot; type a budget or opt in to send your gp), net profit today / per account / per item (after tax), a small profit chart and your last 10 flips.
-- In game, display only: sell offers in the GE tinted green/red by profit against your known buy price, and a tooltip with the profit on inventory items. Both can be switched off.
+- Tracks every Grand Exchange slot per account. Several accounts on one pc stay apart, and a partly filled offer that completes or is cancelled counts once.
+- Side panel: link status, running offers with a fill bar, the bot's best flip for your gp (type a budget or opt in to send your gp), net profit today, per account and per item (after tax), a small profit chart and your last 10 flips.
+- In game: sell offers in the Grand Exchange are tinted green or red by profit against your known buy price, and inventory items show their profit in a tooltip. Both can be switched off.
 
-## Privacy and safety
+## Link the plugin to your bot
 
-- **Sending is OFF by default.** Switching it on shows RuneLite's third-party warning. With it off the plugin makes no network request at all.
-- Network: only RuneLite's `OkHttpClient`, from a worker thread, never the client thread. Only `https://` addresses (plain `http://` only for localhost).
-- The link code is a `secret` config item and is never logged. Gp stack and account name/hash each have their own opt-in (off).
-- Trades wait in a queue that is saved with the tracking state; they are removed only after the bot confirmed them.
+You need a Discord server that uses the OSRS Flipping bot.
 
-## Install (Nederlands)
+1. Ask the owner of the bot for the **Server URL** (it starts with `https://`).
+2. In Discord, use `/runelite link`. The bot shows a code that only you can see.
+3. In RuneLite, open the settings of **OSRS Flipping**. Paste the code at **Link code** and fill in the **Server URL**.
+4. Turn on **Send trades** and accept the warning. Nothing is sent before you do this.
 
-### Tijdens het testen: developer-modus
+Lost your code? Use `/runelite link` again and paste the new code.
 
-1. Installeer JDK 11 en clone deze repo; ga naar `runelite-plugin/`.
-2. `./gradlew run` start RuneLite in developer-modus met deze plugin geladen (`FlipperPluginTest`). Of laad hem in je IDE door `FlipperPluginTest.main` te draaien met `--developer-mode`.
-3. `./gradlew build test` bouwt en draait de unit tests.
+## Privacy
 
-### Koppelen aan de bot
+- **Sending is off by default.** While it is off, the plugin makes no network requests at all.
+- When it is on, the plugin sends the item, buy or sell, quantity, gp, status, time and a random offer id of your Grand Exchange offers to the Server URL you filled in. That server also sees your IP address. It is not controlled or verified by the RuneLite developers.
+- Your account name and account hash, and the gp in your inventory, are only sent if you turn on **Send account name and ID** or **Send gp stack**. Both are off by default.
+- Keep your link code private.
+- Trades that could not be sent wait on your computer until the bot has confirmed them.
 
-1. Vraag de eigenaar van de bot om het **Server URL** (https://...).
-2. In Discord: `/runelite link`. De bot toont een code, alleen voor jou.
-3. RuneLite: tandwiel bij **OSRS Flipping**: plak de code bij **Link code**, vul **Server URL** in.
-4. Zet **Send trades** aan en bevestig de waarschuwing. Pas dan wordt er iets verstuurd. Verlopen of verloren? Doe `/runelite link` opnieuw en plak de nieuwe code.
+## Good to know
 
-### Later: Plugin Hub
-
-De eigenaar zet `runelite-plugin/` in een aparte publieke repo (met `runelite-plugin.properties`, `LICENSE`, `icon.png`) en dient die in met een pull request op [runelite/plugin-hub](https://github.com/runelite/plugin-hub): een bestand `plugins/osrs-flipping` met `repository=` en `commit=`. Plugin Hub-goedkeuring is een externe beoordeling; let op de [regels](https://github.com/runelite/plugin-hub#plugin-submission) en de [Jagex third-party-richtlijnen](https://secure.runescape.com/m=news/third-party-client-guidelines?oldschool=1).
-
-## Known limits
-
-- Item sinks without a GE event (shop sales, dropping) are not seen; the cost basis follows offers only.
-- The bot cannot be reached from the internet until its owner opens a port (see `docs/runelite.md`).
-- Built and unit-tested with Java 11 (`./gradlew build test`, 38 tests). Not yet tried by hand in a live RuneLite client.
-- Tax on a sale is worked out per fill; when one fill of the GE mixes prices the split can be 1 gp off (the GE only reports totals).
+- Only Grand Exchange offers are tracked. Shop sales, trades with other players and dropped items are not seen.
+- Tax is worked out per fill, so the profit can be 1 gp off when one fill mixes prices.
 
 ## License
 
 BSD 2-Clause, see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+Not affiliated with Jagex. RuneScape and Old School RuneScape are trademarks of Jagex Limited.
